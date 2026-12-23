@@ -25,11 +25,19 @@ if __name__ == '__main__':
 
     # Add the second transaction and link it to the first.
     tx_amount = get_user_input()
-    add_value(last_transaction=get_last_blockchain_value(), transaction_amount=tx_amount)
+    add_value(
+        last_transaction=get_last_blockchain_value(),
+        transaction_amount=tx_amount,
+    )
 
     # Add the third transaction and link it to the latest one.
     tx_amount = get_user_input()
     add_value(tx_amount, get_last_blockchain_value())
+
+    # Output the blockchain list to console.
+    for block in blockchain:
+        print("Outputting block...")
+        print(block)
 
 # Print every transaction currently stored in the blockchain.
 print(blockchain)
