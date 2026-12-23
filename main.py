@@ -12,6 +12,8 @@ def add_value(transaction_amount, last_transaction=[1]):
     # Use a breakpoint in the code line below to debug your script.
     blockchain.append([last_transaction,transaction_amount])  # Press Ctrl+F8 to toggle the breakpoint.
 
+print(transaction_amount)
+
 def get_user_input():
     return float(input("Your transaction amount please: "))
 
