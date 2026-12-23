@@ -12,33 +12,36 @@ def add_value(transaction_amount, last_transaction=[1]):
     blockchain.append([last_transaction, transaction_amount])
 
 
-def get_user_input():
+def get_transaction_value():
     # Convert the user's input from text to a floating-point number.
     user_input = float(input("Your transaction amount please: "))
     return user_input
 
 
+def get_user_choice():
+    user_input = input("Your choice: ")
+    return user_input
+
+
+def print_blockchain_elements():
+    # Output the blockchain list to console.
+    for block in blockchain:
+        print("Outputting block...")
+        print(block)
+
+
 if __name__ == '__main__':
     # Create the first transaction using the default previous transaction.
-    tx_amount = get_user_input()
+    tx_amount = get_transaction_value()
     add_value(tx_amount)
 
-    # Add the second transaction and link it to the first.
-    tx_amount = get_user_input()
-    add_value(
-        last_transaction=get_last_blockchain_value(),
-        transaction_amount=tx_amount,
-    )
-
-    # Add the third transaction and link it to the latest one.
-    tx_amount = get_user_input()
-    add_value(tx_amount, get_last_blockchain_value())
-
     while True:
-        tx_amount = get_user_input()
-        add_value(tx_amount, get_last_blockchain_value())
-
-        # Output the blockchain list to console.
-        for block in blockchain:
-            print("Outputting block...")
-            print(block)
+        print("Please choose")
+        print("1. Add a new transaction value.")
+        print("2. Output the blockchain blocks.")
+        user_choice = get_user_choice()
+        if user_choice == '1':
+            tx_amount = get_transaction_value()
+            add_value(tx_amount, get_last_blockchain_value())
+        else:
+            print_blockchain_elements()
