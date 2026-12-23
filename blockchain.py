@@ -4,11 +4,15 @@ blockchain = []
 
 def get_last_blockchain_value():
     # Return the latest transaction in the chain.
+    if len(blockchain) < 1:
+        return None
     return blockchain[-1]
 
 
-def add_value(transaction_amount, last_transaction=[1]):
+def add_transaction(transaction_amount, last_transaction=[1]):
     # Append a transaction containing the previous transaction and amount.
+    if last_transaction == None:
+        last_transaction = [1]
     blockchain.append([last_transaction, transaction_amount])
 
 
@@ -32,9 +36,6 @@ def print_blockchain_elements():
 
 if __name__ == '__main__':
     # Create the first transaction using the default previous transaction.
-    tx_amount = get_transaction_value()
-    add_value(tx_amount)
-
     while True:
         print("Please choose")
         print("1. Add a new transaction value.")
@@ -43,7 +44,7 @@ if __name__ == '__main__':
         user_choice = get_user_choice()
         if user_choice == '1':
             tx_amount = get_transaction_value()
-            add_value(tx_amount, get_last_blockchain_value())
+            add_transaction(tx_amount, get_last_blockchain_value())
         elif user_choice == '2':
             print_blockchain_elements()
         elif user_choice == 'q':
