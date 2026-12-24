@@ -1,4 +1,6 @@
 # The blockchain stores each transaction with a reference to the previous one.
+MINING_REWARD = 10
+
 genesis_block = {
     "Previous Hash": "",
     "Index": 0,
@@ -50,6 +52,10 @@ def add_transaction(recipient, sender=owner, amount=1.0):
 def mine_block():
     last_block = blockchain[-1]
     hashed_block = hash_block(last_block)
+    reward_transaction = {
+        "Sender": "Mining", "Recipient": owner, "Amount": MINING_REWARD,
+    }
+    open_transactions.append(reward_transaction)
     block = {
         "Previous Hash": hashed_block,
         "Index": len(blockchain),
