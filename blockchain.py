@@ -1,4 +1,5 @@
 # The blockchain stores each transaction with a reference to the previous one.
+
 MINING_REWARD = 10
 
 genesis_block = {
@@ -20,6 +21,9 @@ def get_balance(participant):
     tx_sender = [
         [tx['Amount'] for tx in block["Transactions"] if tx["Sender"] == participant]
         for block in blockchain]
+    open_tx_sender = [tx["Amount"] for tx in open_transactions if
+        tx["Sender"] == participant]
+    tx_sender.append(open_tx_sender)
     amount_sent = 0
     for tx in tx_sender:
         if len(tx) > 0:
@@ -41,12 +45,20 @@ def get_last_blockchain_value():
     return blockchain[-1]
 
 
+def verify_transactions(transaction):
+    sender_balance = get_balance(transaction["Sender"])
+    return sender_balance >= transaction["Amount"]
+
+
 def add_transaction(recipient, sender=owner, amount=1.0):
     # Append a transaction containing the previous transaction and amount.
     transaction = {"Sender": sender, "Recipient": recipient, "Amount": amount}
-    open_transactions.append(transaction)
-    participants.add(sender)
-    participants.add(recipient)
+    if verify_transactions(transaction):
+        open_transactions.append(transaction)
+        participants.add(sender)
+        participants.add(recipient)
+        return True
+    return False
 
 
 def mine_block():
@@ -83,7 +95,7 @@ def print_blockchain_elements():
         print("Outputting block...")
         print(block)
     else:
-        print("*" * 20 * len(blockchain))
+        print("*" * 50 * len(blockchain))
 
 
 def verify_chain():
@@ -111,7 +123,10 @@ if __name__ == '__main__':
         if user_choice == '1':
             tx_data = get_transaction_value()
             recipient, amount = tx_data
-            add_transaction(recipient, amount=amount)
+            if add_transaction(recipient, amount=amount):
+                print("Transaction Successful.")
+            else:
+                print("Transaction failed..!")
             print(open_transactions)
         elif user_choice == '2':
             if mine_block():
