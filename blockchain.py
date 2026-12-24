@@ -67,11 +67,13 @@ def mine_block():
     reward_transaction = {
         "Sender": "Mining", "Recipient": owner, "Amount": MINING_REWARD,
     }
+    copied_transactions = open_transactions[:]
     open_transactions.append(reward_transaction)
+
     block = {
         "Previous Hash": hashed_block,
         "Index": len(blockchain),
-        "Transactions": open_transactions,
+        "Transactions": copied_transactions,
     }
     blockchain.append(block)
     return True
