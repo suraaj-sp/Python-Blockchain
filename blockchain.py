@@ -1,5 +1,7 @@
 # The blockchain stores each transaction with a reference to the previous one.
 blockchain = []
+open_transactions = []
+owner = "Max"
 
 
 def get_last_blockchain_value():
@@ -9,17 +11,21 @@ def get_last_blockchain_value():
     return blockchain[-1]
 
 
-def add_transaction(transaction_amount, last_transaction=[1]):
+def add_transaction(sender, recipient, amount=1.0):
     # Append a transaction containing the previous transaction and amount.
-    if last_transaction == None:
-        last_transaction = [1]
-    blockchain.append([last_transaction, transaction_amount])
+    transaction = {"Sender": sender, "Recipient": recipient, "Amount": amount}
+    open_transactions.append(transaction)
+
+
+def mine_block():
+    pass
 
 
 def get_transaction_value():
     # Convert the user's input from text to a floating-point number.
-    user_input = float(input("Your transaction amount please: "))
-    return user_input
+    tx_recipient = input("Enter the recipient of the transaction: ")
+    tx_amount = float(input("Your transaction amount please: "))
+    return tx_recipient, tx_amount
 
 
 def get_user_choice():
