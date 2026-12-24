@@ -11,7 +11,7 @@ def get_last_blockchain_value():
     return blockchain[-1]
 
 
-def add_transaction(sender, recipient, amount=1.0):
+def add_transaction(recipient, sender=owner, amount=1.0):
     # Append a transaction containing the previous transaction and amount.
     transaction = {"Sender": sender, "Recipient": recipient, "Amount": amount}
     open_transactions.append(transaction)
@@ -77,8 +77,10 @@ if __name__ == '__main__':
         print("q. Quit")
         user_choice = get_user_choice()
         if user_choice == '1':
-            tx_amount = get_transaction_value()
-            add_transaction(tx_amount, get_last_blockchain_value())
+            tx_data = get_transaction_value()
+            recipient, amount = tx_data
+            add_transaction(recipient, amount=amount)
+            print(open_transactions)
         elif user_choice == '2':
             print_blockchain_elements()
         elif user_choice == 'h':
