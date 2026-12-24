@@ -1,4 +1,9 @@
 # The blockchain stores each transaction with a reference to the previous one.
+genesis_block = {
+    "Previous Hash": "",
+    "Index": 0,
+    "Transactions": [],
+}
 blockchain = []
 open_transactions = []
 owner = "Max"
@@ -18,7 +23,13 @@ def add_transaction(recipient, sender=owner, amount=1.0):
 
 
 def mine_block():
-    pass
+    last_block = blockchain[-1]
+    block = {
+        "Previous Hash": "xyz",
+        "Index": len(blockchain),
+        "Transactions": open_transactions,
+    }
+    blockchain.append(block)
 
 
 def get_transaction_value():
