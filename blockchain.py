@@ -50,6 +50,8 @@ def verify_chain():
     return is_valid
 
 
+waiting_for_input = True
+
 if __name__ == '__main__':
     # Create the first transaction using the default previous transaction.
     while True:
@@ -68,7 +70,7 @@ if __name__ == '__main__':
             if len(blockchain) >= 1:
                 blockchain[0] = [2]
         elif user_choice == 'q':
-            break
+            waiting_for_input = False
 
         if not verify_chain():
             print("Invalid blockchain!")
