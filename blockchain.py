@@ -9,6 +9,10 @@ open_transactions = []
 owner = "Max"
 
 
+def hash_block(block):
+    return '-'.join([str(block[key]) for key in block])
+
+
 def get_last_blockchain_value():
     # Return the latest transaction in the chain.
     if len(blockchain) < 1:
@@ -24,12 +28,9 @@ def add_transaction(recipient, sender=owner, amount=1.0):
 
 def mine_block():
     last_block = blockchain[-1]
-    hash_block = ""
-    for keys in last_block:
-        value = last_block[keys]
-        hash_block += str(value)
+    hashed_block = hash_block(last_block)
     block = {
-        "Previous Hash": hash_block,
+        "Previous Hash": hashed_block,
         "Index": len(blockchain),
         "Transactions": open_transactions,
     }
@@ -54,30 +55,16 @@ def print_blockchain_elements():
         print("Outputting block...")
         print(block)
     else:
-        print("*" * 10 * len(blockchain))
+        print("*" * 20 * len(blockchain))
 
 
 def verify_chain():
-    # block_index = 0
-    is_valid = True
-    for block_index in range(len(blockchain)):
-        if block_index == 0:
+    for index, block in enumerate(blockchain):
+        if index == 0:
             continue
-        elif blockchain[block_index][0] == blockchain[block_index - 1]:
-            is_valid = True
-        else:
-            is_valid = False
-    # for block in blockchain:
-    #     if block_index == 0:
-    #         block_index += 1
-    #         continue
-    #     elif block[0] == blockchain[block_index - 1]:
-    #         is_valid = True
-    #     else:
-    #         is_valid = False
-    #         break
-    #     block_index += 1
-    return is_valid
+        if block['Previous Hash'] != hash_block(blockchain[index - 1]):
+            return False
+    return True
 
 
 waiting_for_input = True
@@ -103,14 +90,20 @@ if __name__ == '__main__':
             print_blockchain_elements()
         elif user_choice == 'h':
             if len(blockchain) >= 1:
-                blockchain[0] = [2]
+                blockchain[0] = {
+                    "Previous Hash": "",
+                    "Index": 0,
+                    "Transactions": [
+                        {"Sender": "Chris", "Recipient": "max", "Amount": 100},
+                    ],
+                }
         elif user_choice == 'q':
             waiting_for_input = False
         else:
             print("Invalid")
-        # if not verify_chain():
-        #     print_blockchain_elements()
-        #     print("Invalid blockchain!")
-        #     break
+        if not verify_chain():
+            print_blockchain_elements()
+            print("Invalid blockchain!")
+            break
     else:
         print("User left!")
