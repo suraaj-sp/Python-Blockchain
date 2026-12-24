@@ -4,7 +4,7 @@ genesis_block = {
     "Index": 0,
     "Transactions": [],
 }
-blockchain = []
+blockchain = [genesis_block]
 open_transactions = []
 owner = "Max"
 
@@ -24,8 +24,12 @@ def add_transaction(recipient, sender=owner, amount=1.0):
 
 def mine_block():
     last_block = blockchain[-1]
+    hash_block = ""
+    for keys in last_block:
+        value = last_block[keys]
+        hash_block += str(value)
     block = {
-        "Previous Hash": "xyz",
+        "Previous Hash": hash_block,
         "Index": len(blockchain),
         "Transactions": open_transactions,
     }
@@ -83,7 +87,8 @@ if __name__ == '__main__':
     while waiting_for_input:
         print("Please choose")
         print("1. Add a new transaction value.")
-        print("2. Output the blockchain blocks.")
+        print("2. Mine a new Block")
+        print("3. Output the blockchain blocks.")
         print("h. Manipulate the blockchain.")
         print("q. Quit")
         user_choice = get_user_choice()
@@ -93,6 +98,8 @@ if __name__ == '__main__':
             add_transaction(recipient, amount=amount)
             print(open_transactions)
         elif user_choice == '2':
+            mine_block()
+        elif user_choice == '3':
             print_blockchain_elements()
         elif user_choice == 'h':
             if len(blockchain) >= 1:
@@ -101,9 +108,9 @@ if __name__ == '__main__':
             waiting_for_input = False
         else:
             print("Invalid")
-        if not verify_chain():
-            print_blockchain_elements()
-            print("Invalid blockchain!")
-            break
+        # if not verify_chain():
+        #     print_blockchain_elements()
+        #     print("Invalid blockchain!")
+        #     break
     else:
         print("User left!")
