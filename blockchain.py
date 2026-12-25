@@ -119,7 +119,7 @@ waiting_for_input = True
 if __name__ == '__main__':
     # Create the first transaction using the default previous transaction.
     while waiting_for_input:
-        print("Please choose")
+        print("Please choose:")
         print("1. Add a new transaction value.")
         print("2. Mine a new Block")
         print("3. Output the blockchain blocks.")
@@ -165,6 +165,6 @@ if __name__ == '__main__':
             print_blockchain_elements()
             print("Invalid blockchain!")
             break
-        print(get_balance("Max"))
+        print("Balance of {}: {:6.2f}".format("Max", get_balance("Max")))
     else:
         print("User left!")
