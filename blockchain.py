@@ -1,3 +1,5 @@
+import hashlib
+import json
 from functools import reduce
 
 # The blockchain stores each transaction with a reference to the previous one.
@@ -16,7 +18,7 @@ participants = {"Max"}
 
 
 def hash_block(block):
-    return '-'.join([str(block[key]) for key in block])
+    return hashlib.sha256(json.dumps(block).encode()).hexdigest()
 
 
 def get_balance(participant):
