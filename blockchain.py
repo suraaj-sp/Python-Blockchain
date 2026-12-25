@@ -1,6 +1,7 @@
-import hashlib
-import json
+from collections import OrderedDict
 from functools import reduce
+
+from hash_util import hash_block, hash_string_256
 
 # The blockchain stores each transaction with a reference to the previous one.
 
@@ -10,6 +11,7 @@ genesis_block = {
     "Previous Hash": "",
     "Index": 0,
     "Transactions": [],
+    "Proof": 100,
 }
 blockchain = [genesis_block]
 open_transactions = []
@@ -17,13 +19,9 @@ owner = "Max"
 participants = {"Max"}
 
 
-def hash_block(block):
-    return hashlib.sha256(json.dumps(block).encode()).hexdigest()
-
-
 def valid_proof(transactions, last_hash, proof):
     guess = (str(transactions) + str(last_hash) + str(proof)).encode()
-    guess_hash = hashlib.sha256(guess).hexdigest()
+    guess_hash = hash_string_256(guess)
     print(guess_hash)
     return guess_hash[:2] == '00'
 
@@ -45,7 +43,7 @@ def get_balance(participant):
         tx["Sender"] == participant]
     tx_sender.append(open_tx_sender)
     amount_sent = reduce(
-        lambda tx_sum, tx_amt: tx_sum + tx_amt[0] if len(tx_amt) > 0 else 0,
+        lambda tx_sum, tx_amt: tx_sum + sum(tx_amt),
         tx_sender,
         0,
     )
@@ -54,7 +52,7 @@ def get_balance(participant):
         [tx['Amount'] for tx in block["Transactions"] if tx["Recipient"] == participant]
         for block in blockchain]
     amount_received = reduce(
-        lambda tx_sum, tx_amt: tx_sum + tx_amt[0] if len(tx_amt) > 0 else 0,
+        lambda tx_sum, tx_amt: tx_sum + sum(tx_amt),
         tx_recipient,
         0,
     )
@@ -76,7 +74,12 @@ def verify_transaction(transaction):
 
 def add_transaction(recipient, sender=owner, amount=1.0):
     # Append a transaction containing the previous transaction and amount.
-    transaction = {"Sender": sender, "Recipient": recipient, "Amount": amount}
+    # transaction = {"Sender": sender, "Recipient": recipient, "Amount": amount}
+    transaction = OrderedDict([
+        ("Sender", sender),
+        ("Recipient", recipient),
+        ("Amount", amount),
+    ])
     if verify_transaction(transaction):
         open_transactions.append(transaction)
         participants.add(sender)
@@ -88,9 +91,15 @@ def add_transaction(recipient, sender=owner, amount=1.0):
 def mine_block():
     last_block = blockchain[-1]
     hashed_block = hash_block(last_block)
-    reward_transaction = {
-        "Sender": "Mining", "Recipient": owner, "Amount": MINING_REWARD,
-    }
+    proof = proof_of_work()
+    # reward_transaction = {
+    #     "Sender": "Mining", "Recipient": owner, "Amount": MINING_REWARD,
+    # }
+    reward_transaction = OrderedDict([
+        ("Sender", "MINING"),
+        ("Recipient", owner),
+        ("Amount", MINING_REWARD),
+    ])
 
     open_transactions.append(reward_transaction)
     copied_transactions = open_transactions[:]
@@ -99,6 +108,7 @@ def mine_block():
         "Previous Hash": hashed_block,
         "Index": len(blockchain),
         "Transactions": copied_transactions,
+        "Proof": proof,
     }
     blockchain.append(block)
     return True
