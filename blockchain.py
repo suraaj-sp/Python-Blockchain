@@ -19,6 +19,23 @@ owner = "Max"
 participants = {"Max"}
 
 
+def load_data():
+    with open("blockchain.txt", mode="r") as file:
+        file_content = file.readlines()
+        blockchain = file_content[0]
+        open_transactions = file_content[1]
+
+
+load_data()
+
+
+def save_data():
+    with open("blockchain.txt", mode="w") as file:
+        file.write(str(blockchain))
+        file.write("\n")
+        file.write(str(open_transactions))
+
+
 def valid_proof(transactions, last_hash, proof):
     guess = (str(transactions) + str(last_hash) + str(proof)).encode()
     guess_hash = hash_string_256(guess)
@@ -84,6 +101,7 @@ def add_transaction(recipient, sender=owner, amount=1.0):
         open_transactions.append(transaction)
         participants.add(sender)
         participants.add(recipient)
+        save_data()
         return True
     return False
 
@@ -111,6 +129,7 @@ def mine_block():
         "Proof": proof,
     }
     blockchain.append(block)
+    save_data()
     return True
 
 
