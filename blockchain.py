@@ -33,14 +33,14 @@ def load_data():
                         ("Sender", tx["Sender"]),
                         ("Recipient", tx["Recipient"]),
                         ("Amount", tx["Amount"]),
-                    ]) for tx in block["Transactions"]
+                    ]) for tx in block["transactions"]
                 ]
                 updated_block = Block(
-                    block["Index"],
-                    block["Previous Hash"],
+                    block["index"],
+                    block["previous_hash"],
                     converted_tx,
-                    block["Proof"],
-                    block["Timestamp"],
+                    block["proof"],
+                    block["timestamp"],
                 )
                 updated_blockchain.append(updated_block)
             blockchain = updated_blockchain
@@ -54,8 +54,8 @@ def load_data():
                 ])
                 updated_transactions.append(updated_transaction)
             open_transactions = updated_transactions
-    except IOError:
-        genesis_block = Block(0, "", 100, 0)
+    except (IOError, IndexError):
+        genesis_block = Block(0, "", [], 100, 0)
         blockchain = [genesis_block]
         open_transactions = []
 
@@ -66,8 +66,10 @@ load_data()
 def save_data():
     try:
         with open("blockchain.txt", mode="w") as file:
-            file.write(json.dumps(blockchain))
+            saveable_chain = [block.__dict__ for block in blockchain]
+            file.write(json.dumps(saveable_chain))
             file.write("\n")
+
             file.write(json.dumps(open_transactions))
             # save_data = {
             #     "Chain": blockchain,
@@ -89,14 +91,14 @@ def proof_of_work():
     last_block = blockchain[-1]
     last_hash = hash_block(last_block)
     proof = 0
-    while valid_proof(open_transactions, last_hash, proof):
+    while not valid_proof(open_transactions, last_hash, proof):
         proof += 1
     return proof
 
 
 def get_balance(participant):
     tx_sender = [
-        [tx['Amount'] for tx in Block.transactions if tx["Sender"] == participant]
+        [tx['Amount'] for tx in block.transactions if tx["Sender"] == participant]
         for block in blockchain]
     open_tx_sender = [tx["Amount"] for tx in open_transactions if
         tx["Sender"] == participant]
@@ -108,7 +110,7 @@ def get_balance(participant):
     )
 
     tx_recipient = [
-        [tx['Amount'] for tx in Block.transactions if tx["Recipient"] == participant]
+        [tx['Amount'] for tx in block.transactions if tx["Recipient"] == participant]
         for block in blockchain]
     amount_received = reduce(
         lambda tx_sum, tx_amt: tx_sum + sum(tx_amt),
