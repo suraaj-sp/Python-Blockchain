@@ -2,6 +2,7 @@ import json
 from collections import OrderedDict
 from functools import reduce
 
+from block import Block
 from hash_util import hash_block, hash_string_256
 
 # The blockchain stores each transaction with a reference to the previous one.
@@ -27,18 +28,20 @@ def load_data():
             blockchain = json.loads(file_content[0][:-1])
             updated_blockchain = []
             for block in blockchain:
-                updated_block = {
-                    "Previous Hash": block["Previous Hash"],
-                    "Index": block["Index"],
-                    "Proof": block["Proof"],
-                    "Transactions": [
-                        OrderedDict([
-                            ("Sender", tx["Sender"]),
-                            ("Recipient", tx["Recipient"]),
-                            ("Amount", tx["Amount"]),
-                        ]) for tx in block["Transactions"]
-                    ],
-                }
+                converted_tx = [
+                    OrderedDict([
+                        ("Sender", tx["Sender"]),
+                        ("Recipient", tx["Recipient"]),
+                        ("Amount", tx["Amount"]),
+                    ]) for tx in block["Transactions"]
+                ]
+                updated_block = Block(
+                    block["Index"],
+                    block["Previous Hash"],
+                    converted_tx,
+                    block["Proof"],
+                    block["Timestamp"],
+                )
                 updated_blockchain.append(updated_block)
             blockchain = updated_blockchain
             open_transactions = json.loads(file_content[1])
@@ -52,12 +55,7 @@ def load_data():
                 updated_transactions.append(updated_transaction)
             open_transactions = updated_transactions
     except IOError:
-        genesis_block = {
-            "Previous Hash": "",
-            "Index": 0,
-            "Transactions": [],
-            "Proof": 100,
-        }
+        genesis_block = Block(0, "", 100, 0)
         blockchain = [genesis_block]
         open_transactions = []
 
@@ -98,7 +96,7 @@ def proof_of_work():
 
 def get_balance(participant):
     tx_sender = [
-        [tx['Amount'] for tx in block["Transactions"] if tx["Sender"] == participant]
+        [tx['Amount'] for tx in Block.transactions if tx["Sender"] == participant]
         for block in blockchain]
     open_tx_sender = [tx["Amount"] for tx in open_transactions if
         tx["Sender"] == participant]
@@ -110,7 +108,7 @@ def get_balance(participant):
     )
 
     tx_recipient = [
-        [tx['Amount'] for tx in block["Transactions"] if tx["Recipient"] == participant]
+        [tx['Amount'] for tx in Block.transactions if tx["Recipient"] == participant]
         for block in blockchain]
     amount_received = reduce(
         lambda tx_sum, tx_amt: tx_sum + sum(tx_amt),
@@ -166,12 +164,7 @@ def mine_block():
     copied_transactions = open_transactions[:]
     copied_transactions.append(reward_transaction)
 
-    block = {
-        "Previous Hash": hashed_block,
-        "Index": len(blockchain),
-        "Transactions": copied_transactions,
-        "Proof": proof,
-    }
+    block = Block(len(blockchain), hashed_block, copied_transactions, proof)
     blockchain.append(block)
     return True
 
@@ -201,7 +194,10 @@ def verify_chain():
     for index, block in enumerate(blockchain):
         if index == 0:
             continue
-        if block['Previous Hash'] != hash_block(blockchain[index - 1]):
+        if block.previous_hash != hash_block(blockchain[index - 1]):
+            return False
+        if not valid_proof(block.transactions[:-1], block.previous_hash, block.proof):
+            print("Proof of work is invalid")
             return False
     return True
 
@@ -221,7 +217,6 @@ if __name__ == '__main__':
         print("3. Output the blockchain blocks.")
         print("4. Output participants.")
         print("5. Check transaction validity.")
-        print("h. Manipulate the blockchain.")
         print("q. Quit")
         user_choice = get_user_choice()
         if user_choice == '1':
@@ -245,15 +240,6 @@ if __name__ == '__main__':
                 print("All transactions are valid.")
             else:
                 print("There are invalid transactions.")
-        elif user_choice == 'h':
-            if len(blockchain) >= 1:
-                blockchain[0] = {
-                    "Previous Hash": "",
-                    "Index": 0,
-                    "Transactions": [
-                        {"Sender": "Chris", "Recipient": "max", "Amount": 100},
-                    ],
-                }
         elif user_choice == 'q':
             waiting_for_input = False
         else:
