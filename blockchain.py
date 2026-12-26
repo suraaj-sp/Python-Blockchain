@@ -8,25 +8,20 @@ from hash_util import hash_block, hash_string_256
 
 MINING_REWARD = 10
 
-genesis_block = {
-    "Previous Hash": "",
-    "Index": 0,
-    "Transactions": [],
-    "Proof": 100,
-}
-blockchain = [genesis_block]
+blockchain = []
 open_transactions = []
 owner = "Max"
 participants = {"Max"}
 
 
 def load_data():
+    global blockchain
+    global open_transactions
     try:
         with open("blockchain.txt", mode="r") as file:
             # file_content = pickle.loads(file.read())
             file_content = file.readlines()
-            global blockchain
-            global open_transactions
+
             # blockchain = file_content["Chain"]
             # open_transactions = file_content["OT"]
             blockchain = json.loads(file_content[0][:-1])
@@ -57,22 +52,32 @@ def load_data():
                 updated_transactions.append(updated_transaction)
             open_transactions = updated_transactions
     except IOError:
-        print("File not found!")
+        genesis_block = {
+            "Previous Hash": "",
+            "Index": 0,
+            "Transactions": [],
+            "Proof": 100,
+        }
+        blockchain = [genesis_block]
+        open_transactions = []
 
 
 load_data()
 
 
 def save_data():
-    with open("blockchain.txt", mode="w") as file:
-        file.write(json.dumps(blockchain))
-        file.write("\n")
-        file.write(json.dumps(open_transactions))
-        # save_data = {
-        #     "Chain": blockchain,
-        #     "OT": open_transactions,
-        # }
-        # file.write(pickle.dumps(save_data))
+    try:
+        with open("blockchain.txt", mode="w") as file:
+            file.write(json.dumps(blockchain))
+            file.write("\n")
+            file.write(json.dumps(open_transactions))
+            # save_data = {
+            #     "Chain": blockchain,
+            #     "OT": open_transactions,
+            # }
+            # file.write(pickle.dumps(save_data))
+    except IOError:
+        print("Saving failed!")
 
 
 def valid_proof(transactions, last_hash, proof):
