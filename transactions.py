@@ -1,7 +1,7 @@
 from typing import OrderedDict
+from printable import Printable
 
-
-class Transaction:
+class Transaction(Printable):
     def __init__(self, sender, recipient, amount):
         self.sender = sender
         self.recipient = recipient
