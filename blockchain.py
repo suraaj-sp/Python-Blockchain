@@ -1,5 +1,4 @@
 import json
-import pickle
 from collections import OrderedDict
 from functools import reduce
 
@@ -22,55 +21,55 @@ participants = {"Max"}
 
 
 def load_data():
-    with open("blockchain.p", mode="rb") as file:
-        file_content = pickle.loads(file.read())
+    with open("blockchain.txt", mode="r") as file:
+        # file_content = pickle.loads(file.read())
+        file_content = file.readlines()
         global blockchain
         global open_transactions
-        blockchain = file_content["Chain"]
-        open_transactions = file_content["OT"]
-        print(file_content)
-        # blockchain = json.loads(file_content[0][:-1])
-        # updated_blockchain = []
-        # for block in blockchain:
-        #     updated_block = {
-        #         "Previous Hash": block["Previous Hash"],
-        #         "Index": block["Index"],
-        #         "Proof": block["Proof"],
-        #         "Transactions": [
-        #             OrderedDict([
-        #                 ("Sender", tx["Sender"]),
-        #                 ("Recipient", tx["Recipient"]),
-        #                 ("Amount", tx["Amount"]),
-        #             ]) for tx in block["Transactions"]
-        #         ],
-        #     }
-        #     updated_blockchain.append(updated_block)
-        # blockchain = updated_blockchain
-        # open_transactions = json.loads(file_content[1])
-        # updated_transactions = []
-        # for tx in open_transactions:
-        #     updated_transaction = OrderedDict([
-        #         ("Sender", tx["Sender"]),
-        #         ("Recipient", tx["Recipient"]),
-        #         ("Amount", tx["Amount"]),
-        #     ])
-        #     updated_transactions.append(updated_transaction)
-        # open_transactions = updated_transactions
+        # blockchain = file_content["Chain"]
+        # open_transactions = file_content["OT"]
+        blockchain = json.loads(file_content[0][:-1])
+        updated_blockchain = []
+        for block in blockchain:
+            updated_block = {
+                "Previous Hash": block["Previous Hash"],
+                "Index": block["Index"],
+                "Proof": block["Proof"],
+                "Transactions": [
+                    OrderedDict([
+                        ("Sender", tx["Sender"]),
+                        ("Recipient", tx["Recipient"]),
+                        ("Amount", tx["Amount"]),
+                    ]) for tx in block["Transactions"]
+                ],
+            }
+            updated_blockchain.append(updated_block)
+        blockchain = updated_blockchain
+        open_transactions = json.loads(file_content[1])
+        updated_transactions = []
+        for tx in open_transactions:
+            updated_transaction = OrderedDict([
+                ("Sender", tx["Sender"]),
+                ("Recipient", tx["Recipient"]),
+                ("Amount", tx["Amount"]),
+            ])
+            updated_transactions.append(updated_transaction)
+        open_transactions = updated_transactions
 
 
 load_data()
 
 
 def save_data():
-    with open("blockchain.p", mode="wb") as file:
-        # file.write(json.dumps(blockchain))
-        # file.write("\n")
-        # file.write(json.dumps(open_transactions))
-        save_data = {
-            "Chain": blockchain,
-            "OT": open_transactions,
-        }
-        file.write(pickle.dumps(save_data))
+    with open("blockchain.txt", mode="w") as file:
+        file.write(json.dumps(blockchain))
+        file.write("\n")
+        file.write(json.dumps(open_transactions))
+        # save_data = {
+        #     "Chain": blockchain,
+        #     "OT": open_transactions,
+        # }
+        # file.write(pickle.dumps(save_data))
 
 
 def valid_proof(transactions, last_hash, proof):
