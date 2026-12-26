@@ -1,3 +1,4 @@
+import json
 from collections import OrderedDict
 from functools import reduce
 
@@ -22,8 +23,8 @@ participants = {"Max"}
 def load_data():
     with open("blockchain.txt", mode="r") as file:
         file_content = file.readlines()
-        blockchain = file_content[0]
-        open_transactions = file_content[1]
+        blockchain = json.loads(file_content[0][:-1])
+        open_transactions = json.loads(file_content[1])
 
 
 load_data()
@@ -31,9 +32,9 @@ load_data()
 
 def save_data():
     with open("blockchain.txt", mode="w") as file:
-        file.write(str(blockchain))
+        file.write(json.dumps(blockchain))
         file.write("\n")
-        file.write(str(open_transactions))
+        file.write(json.dumps(open_transactions))
 
 
 def valid_proof(transactions, last_hash, proof):
@@ -119,8 +120,8 @@ def mine_block():
         ("Amount", MINING_REWARD),
     ])
 
-    open_transactions.append(reward_transaction)
     copied_transactions = open_transactions[:]
+    copied_transactions.append(reward_transaction)
 
     block = {
         "Previous Hash": hashed_block,
@@ -129,7 +130,6 @@ def mine_block():
         "Proof": proof,
     }
     blockchain.append(block)
-    save_data()
     return True
 
 
@@ -192,6 +192,7 @@ if __name__ == '__main__':
         elif user_choice == '2':
             if mine_block():
                 open_transactions = []
+                save_data()
         elif user_choice == '3':
             print_blockchain_elements()
         elif user_choice == '4':
