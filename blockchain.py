@@ -22,9 +22,36 @@ participants = {"Max"}
 
 def load_data():
     with open("blockchain.txt", mode="r") as file:
+        global blockchain
+        global open_transactions
         file_content = file.readlines()
         blockchain = json.loads(file_content[0][:-1])
+        updated_blockchain = []
+        for block in blockchain:
+            updated_block = {
+                "Previous Hash": block["Previous Hash"],
+                "Index": block["Index"],
+                "Proof": block["Proof"],
+                "Transactions": [
+                    OrderedDict([
+                        ("Sender", tx["Sender"]),
+                        ("Recipient", tx["Recipient"]),
+                        ("Amount", tx["Amount"]),
+                    ]) for tx in block["Transactions"]
+                ],
+            }
+            updated_blockchain.append(updated_block)
+        blockchain = updated_blockchain
         open_transactions = json.loads(file_content[1])
+        updated_transactions = []
+        for tx in open_transactions:
+            updated_transaction = OrderedDict([
+                ("Sender", tx["Sender"]),
+                ("Recipient", tx["Recipient"]),
+                ("Amount", tx["Amount"]),
+            ])
+            updated_transactions.append(updated_transaction)
+        open_transactions = updated_transactions
 
 
 load_data()
